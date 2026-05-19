@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: mart_sales_daily
+    description: "Daily sales aggregates by category, country, and customer tier."
+    columns:
+      - name: order_date
+        tests: [not_null]
+      - name: total_revenue
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: order_count
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 1
+
+  - name: mart_customer_ltv
+    description: "Customer lifetime value with RFM segmentation."
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
+      - name: lifetime_revenue
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+      - name: rfm_segment
+        tests:
+          - accepted_values:
+              values:
+                - 'Champions'
+                - 'Loyal Customers'
+                - 'Recent Customers'
+                - 'At Risk'
+                - 'Lost'
+                - 'Potential Loyalists'
+
+  - name: mart_weather_daily
+    description: "Daily weather aggregates per city."
+    columns:
+      - name: weather_date
+        tests: [not_null]
+      - name: city
+        tests: [not_null]
+      - name: avg_temp_c
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: -80
+              max_value: 60
